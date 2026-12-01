@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>CloudSentinel</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #0f172a; color: #e2e8f0; text-align: center; padding-top: 80px; }
+    h1 { color: #38bdf8; font-size: 48px; }
+    .card { display: inline-block; background: #1e293b; padding: 30px 50px; border-radius: 12px; margin-top: 20px; }
+    .ok { color: #4ade80; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>CloudSentinel</h1>
+  <p>Automated AWS Deployment and Self-Healing Monitoring</p>
+  <div class="card">
+    <p>Server: <b>{{ ansible_hostname }}</b></p>
+    <p>Private IP: <b>{{ ansible_default_ipv4.address }}</b></p>
+    <p>Status: <span class="ok">ONLINE</span></p>
+    <p>Deployed by Ansible | Provisioned by Terraform</p>
+  </div>
+  <p>Project by Aditya Verma (12310333)</p>
+</body>
+</html>

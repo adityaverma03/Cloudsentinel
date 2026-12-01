@@ -1,0 +1,18 @@
+---
+- name: Install Nginx web server
+  apt:
+    name: nginx
+    state: present
+    update_cache: yes
+
+- name: Deploy CloudSentinel website
+  template:
+    src: index.html.j2
+    dest: /var/www/html/index.html
+    mode: '0644'
+
+- name: Make sure Nginx is running and enabled at boot
+  service:
+    name: nginx
+    state: started
+    enabled: yes
