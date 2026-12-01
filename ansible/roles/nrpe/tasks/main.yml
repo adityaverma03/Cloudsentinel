@@ -1,0 +1,28 @@
+---
+- name: Install NRPE server and plugins
+  apt:
+    name:
+      - nagios-nrpe-server
+      - monitoring-plugins
+    state: present
+    update_cache: yes
+
+- name: Deploy NRPE configuration
+  template:
+    src: nrpe.cfg.j2
+    dest: /etc/nagios/nrpe.cfg
+    mode: '0644'
+  notify: restart nrpe
+
+- name: Make sure NRPE is running and enabled at boot
+  service:
+    name: nagios-nrpe-server
+    state: started
+    enabled: yes
+
+- name: Allow NRPE user to restart Nginx only
+  copy:
+    dest: /etc/sudoers.d/nagios-nginx
+    content: "nagios ALL=(root) NOPASSWD: /bin/systemctl restart nginx\n"
+    mode: '0440'
+    validate: /usr/sbin/visudo -cf %s

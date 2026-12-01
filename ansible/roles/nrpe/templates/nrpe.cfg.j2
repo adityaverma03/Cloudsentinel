@@ -1,0 +1,16 @@
+# Managed by Ansible - CloudSentinel
+log_facility=daemon
+pid_file=/run/nagios/nrpe.pid
+server_port=5666
+nrpe_user=nagios
+nrpe_group=nagios
+allowed_hosts=127.0.0.1,{{ hostvars['nagios1'].ansible_host }}
+dont_blame_nrpe=0
+command_timeout=60
+connection_timeout=300
+
+command[check_load]=/usr/lib/nagios/plugins/check_load -r -w 0.80,0.70,0.60 -c 1.50,1.20,1.00
+command[check_disk]=/usr/lib/nagios/plugins/check_disk -w 20% -c 10% -p /
+command[check_procs]=/usr/lib/nagios/plugins/check_procs -w 150 -c 200
+command[check_nginx]=/usr/lib/nagios/plugins/check_procs -c 1: -C nginx
+command[restart_nginx]=sudo /bin/systemctl restart nginx
