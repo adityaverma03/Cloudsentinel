@@ -93,6 +93,10 @@ resource "aws_instance" "web" {
   vpc_security_group_ids = [aws_security_group.cloudsentinel_sg.id]
 
   tags = { Name = "cloudsentinel-web", Project = "CloudSentinel" }
+
+  lifecycle {
+    ignore_changes = [ami]
+  }
 }
 
 resource "aws_instance" "nagios" {
@@ -106,4 +110,8 @@ resource "aws_instance" "nagios" {
   }
 
   tags = { Name = "cloudsentinel-nagios", Project = "CloudSentinel" }
+
+  lifecycle {
+    ignore_changes = [ami]
+  }
 }
