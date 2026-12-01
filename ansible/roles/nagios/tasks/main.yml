@@ -1,0 +1,92 @@
+---
+- name: Install Nagios, plugins and Apache tools
+  apt:
+    name:
+      - nagios4
+      - monitoring-plugins
+      - nagios-nrpe-plugin
+      - apache2-utils
+    state: present
+    update_cache: yes
+
+- name: Enable required Apache modules
+  command: a2enmod cgi authz_core auth_basic authn_file
+  register: a2enmod_result
+  changed_when: "'Enabling' in a2enmod_result.stdout"
+  notify: restart apache2
+
+- name: Set Nagios web admin password
+  shell: >
+    htpasswd -b /etc/nagios4/htpasswd.users {{ nagios_admin_user }} '{{ nagios_admin_password }}'
+    || htpasswd -bc /etc/nagios4/htpasswd.users {{ nagios_admin_user }} '{{ nagios_admin_password }}'
+  changed_when: false
+  no_log: true
+
+- name: Make sure Apache is running
+  service:
+    name: apache2
+    state: started
+    enabled: yes
+
+- name: Make sure Nagios is running
+  service:
+    name: nagios4
+    state: started
+    enabled: yes
+
+- name: Replace Nagios Apache config with password-protected version
+  template:
+    src: nagios4-cgi.conf.j2
+    dest: /etc/apache2/conf-available/nagios4-cgi.conf
+    mode: '0644'
+    follow: yes
+  notify: restart apache2
+
+- name: Add web1 host and its service checks to Nagios
+  template:
+    src: web1.cfg.j2
+    dest: /etc/nagios4/conf.d/web1.cfg
+    mode: '0644'
+  notify: restart nagios4
+
+- name: Create 1 GB swap file
+  command: fallocate -l 1G /swapfile
+  args:
+    creates: /swapfile
+
+- name: Set swap file permissions
+  file:
+    path: /swapfile
+    mode: '0600'
+
+- name: Format swap file
+  shell: blkid -p /swapfile | grep -q swap || mkswap /swapfile
+  register: mkswap_result
+  changed_when: "'Setting up swapspace' in mkswap_result.stdout"
+
+- name: Enable swap
+  shell: swapon --show | grep -q /swapfile || swapon /swapfile
+  changed_when: false
+
+- name: Keep swap enabled after reboot
+  lineinfile:
+    path: /etc/fstab
+    line: '/swapfile none swap sw 0 0'
+
+- name: Deploy self-healing event handler script
+  template:
+    src: selfheal.sh.j2
+    dest: /usr/local/bin/cs_selfheal.sh
+    owner: nagios
+    group: nagios
+    mode: '0755'
+
+- name: Create self-heal log file
+  file:
+    path: /var/log/nagios4/selfheal.log
+    state: touch
+    owner: nagios
+    group: nagios
+    mode: '0644'
+    modification_time: preserve
+    access_time: preserve

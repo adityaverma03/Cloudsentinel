@@ -1,0 +1,64 @@
+# Managed by Ansible - CloudSentinel
+define host {
+    use                     linux-server
+    host_name               web1
+    alias                   CloudSentinel Web Server
+    address                 {{ hostvars['web1'].ansible_host }}
+}
+
+define service {
+    use                     generic-service
+    host_name               web1
+    service_description     PING
+    check_command           check_ping!100.0,20%!500.0,60%
+}
+
+define service {
+    use                     generic-service
+    host_name               web1
+    service_description     HTTP
+    check_command           check_http
+}
+
+define command {
+    command_name            cs_check_nrpe
+    command_line            /usr/lib/nagios/plugins/check_nrpe -H $HOSTADDRESS$ -c $ARG1$
+}
+
+define service {
+    use                     generic-service
+    host_name               web1
+    service_description     CPU Load
+    check_command           cs_check_nrpe!check_load
+}
+
+define service {
+    use                     generic-service
+    host_name               web1
+    service_description     Disk Usage
+    check_command           cs_check_nrpe!check_disk
+}
+
+define service {
+    use                     generic-service
+    host_name               web1
+    service_description     Total Processes
+    check_command           cs_check_nrpe!check_procs
+}
+
+define command {
+    command_name            cs_selfheal
+    command_line            /usr/local/bin/cs_selfheal.sh $SERVICESTATE$ $SERVICESTATETYPE$ $SERVICEATTEMPT$ $HOSTADDRESS$
+}
+
+define service {
+    use                     generic-service
+    host_name               web1
+    service_description     Nginx Process
+    check_command           cs_check_nrpe!check_nginx
+    max_check_attempts      1
+    check_interval          1
+    retry_interval          1
+    event_handler_enabled   1
+    event_handler           cs_selfheal
+}

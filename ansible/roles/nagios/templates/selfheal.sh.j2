@@ -1,0 +1,14 @@
+#!/bin/bash
+# CloudSentinel self-healing event handler (managed by Ansible)
+STATE="$1"; STATETYPE="$2"; ATTEMPT="$3"; HOST="$4"
+LOG=/var/log/nagios4/selfheal.log
+NOW=$(date '+%F %T')
+
+if [ "$STATE" = "CRITICAL" ]; then
+  echo "$NOW | $HOST | Nginx CRITICAL (attempt $ATTEMPT, $STATETYPE) | restarting Nginx" >> "$LOG"
+  /usr/lib/nagios/plugins/check_nrpe -H "$HOST" -c restart_nginx >> "$LOG" 2>&1
+  echo "$NOW | $HOST | restart command sent via NRPE" >> "$LOG"
+elif [ "$STATE" = "OK" ]; then
+  echo "$NOW | $HOST | Nginx RECOVERED | service is back" >> "$LOG"
+fi
+exit 0

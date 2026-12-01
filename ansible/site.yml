@@ -1,0 +1,13 @@
+---
+- name: Configure web server
+  hosts: web
+  become: yes
+  roles:
+    - web
+    - nrpe
+
+- name: Configure Nagios monitoring server
+  hosts: nagios
+  become: yes
+  roles:
+    - nagios
